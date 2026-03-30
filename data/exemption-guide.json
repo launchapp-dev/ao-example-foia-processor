@@ -1,0 +1,86 @@
+{
+  "title": "FOIA Exemption Reference Guide",
+  "authority": "5 U.S.C. § 552(b)",
+  "last_updated": "2024-01-01",
+  "exemptions": [
+    {
+      "code": "(b)(1)",
+      "name": "Classified Information",
+      "description": "Specifically authorized under criteria established by an Executive Order to be kept secret in the interest of national defense or foreign policy, and are in fact properly classified pursuant to such Executive Order",
+      "key_cases": ["EPA v. Mink, 410 U.S. 73 (1973)"],
+      "common_applications": ["classified diplomatic cables", "intelligence reports", "classified national security assessments"],
+      "agency_tip": "Look for classification markings: TOP SECRET, SECRET, CONFIDENTIAL. Refer to classification authority."
+    },
+    {
+      "code": "(b)(2)",
+      "name": "Internal Agency Rules",
+      "description": "Related solely to the internal personnel rules and practices of an agency",
+      "key_cases": ["Milner v. Dep't of Navy, 562 U.S. 562 (2011)"],
+      "common_applications": ["employee parking rules", "internal routing codes", "internal operating procedures that don't affect public"],
+      "agency_tip": "Narrowly interpreted after Milner. Does not protect law enforcement manuals."
+    },
+    {
+      "code": "(b)(3)",
+      "name": "Prohibited by Statute",
+      "description": "Specifically exempted from disclosure by statute, provided that such statute either requires withholding with no discretion, or establishes particular criteria for withholding",
+      "key_cases": ["CIA v. Sims, 471 U.S. 159 (1985)"],
+      "common_applications": ["grand jury materials (Fed. R. Crim. P. 6(e))", "tax return information (IRC § 6103)", "Census data (13 U.S.C. § 9)", "CIA sources and methods (50 U.S.C. § 3024)"],
+      "agency_tip": "Must identify the specific statute. Cannot use broad confidentiality provisions."
+    },
+    {
+      "code": "(b)(4)",
+      "name": "Trade Secrets and Commercial Information",
+      "description": "Trade secrets and commercial or financial information obtained from a person and privileged or confidential",
+      "key_cases": ["Food Marketing Institute v. Argus Leader, 139 S. Ct. 2356 (2019)"],
+      "common_applications": ["contractor pricing data", "proprietary formulas", "business strategies", "customer lists", "audit reports submitted voluntarily"],
+      "agency_tip": "Post-Food Marketing Institute: information is 'confidential' if customarily kept private AND provided under assurance of privacy. No longer need to show competitive harm."
+    },
+    {
+      "code": "(b)(5)",
+      "name": "Deliberative Process / Privileged Inter-Agency Memos",
+      "description": "Inter-agency or intra-agency memorandums or letters that would not be available by law to a party other than an agency in litigation with the agency",
+      "key_cases": ["NLRB v. Sears, Roebuck & Co., 421 U.S. 132 (1975)", "EPA v. Mink, 410 U.S. 73 (1973)"],
+      "common_applications": ["draft documents", "internal recommendations", "attorney-client communications", "attorney work product", "predecisional staff memos"],
+      "agency_tip": "Two requirements: (1) document must be pre-decisional (before final agency action), AND (2) deliberative (contains opinions, recommendations). Final decisions are NOT exempt. Factual material must be segregated and released."
+    },
+    {
+      "code": "(b)(6)",
+      "name": "Personal Privacy",
+      "description": "Personnel and medical files and similar files the disclosure of which would constitute a clearly unwarranted invasion of personal privacy",
+      "key_cases": ["DOD v. FLRA, 510 U.S. 487 (1994)", "Reporters Committee for Freedom of the Press v. DOJ, 489 U.S. 749 (1989)"],
+      "common_applications": ["SSNs", "home addresses of private individuals", "personal phone numbers", "medical information", "financial information of individuals"],
+      "agency_tip": "Balance test required: privacy interest vs. public interest in disclosure. Names and titles of government employees in their official capacity are generally releasable. Home addresses are generally not. Must redact minimum necessary."
+    },
+    {
+      "code": "(b)(7)",
+      "name": "Law Enforcement Records",
+      "description": "Records or information compiled for law enforcement purposes, but only to the extent that the production of such law enforcement records or information could reasonably be expected to cause specific harms",
+      "subcategories": [
+        {"sub": "(b)(7)(A)", "harm": "Could reasonably be expected to interfere with enforcement proceedings"},
+        {"sub": "(b)(7)(B)", "harm": "Would deprive a person of a right to a fair trial"},
+        {"sub": "(b)(7)(C)", "harm": "Could reasonably be expected to constitute an unwarranted invasion of personal privacy"},
+        {"sub": "(b)(7)(D)", "harm": "Could reasonably be expected to disclose identity of a confidential source"},
+        {"sub": "(b)(7)(E)", "harm": "Would disclose techniques and procedures for law enforcement investigations"},
+        {"sub": "(b)(7)(F)", "harm": "Could reasonably be expected to endanger the life or physical safety of any individual"}
+      ],
+      "key_cases": ["Milner v. Dep't of Navy, 562 U.S. 562 (2011)", "Nat'l Archives v. Favish, 541 U.S. 157 (2004)"],
+      "agency_tip": "Must first establish document was 'compiled for law enforcement purposes' — threshold requirement. Then must identify which specific sub-exemption applies."
+    },
+    {
+      "code": "(b)(8)",
+      "name": "Financial Institution Records",
+      "description": "Contained in or related to examination, operating, or condition reports prepared by, on behalf of, or for the use of an agency responsible for the regulation or supervision of financial institutions",
+      "common_applications": ["bank examination reports", "FDIC investigation records"],
+      "agency_tip": "Rarely applicable outside Treasury, FDIC, Federal Reserve, OCC."
+    },
+    {
+      "code": "(b)(9)",
+      "name": "Geological Information",
+      "description": "Geological and geophysical information and data, including maps, concerning wells",
+      "common_applications": ["oil and gas well data submitted to the government", "groundwater well proprietary data"],
+      "agency_tip": "Very narrow. Applies to information about physical characteristics of wells, not environmental data generally."
+    }
+  ],
+  "segregability_requirement": "Even when a document is partially exempt, the agency must release all reasonably segregable non-exempt portions (5 U.S.C. § 552(b)). Failure to do so is independently reviewable by courts.",
+  "foreseeable_harm_standard": "Under the FOIA Improvement Act of 2016, agencies may only withhold information if the agency reasonably foresees that disclosure would harm an interest protected by a FOIA exemption, or if disclosure is prohibited by law."
+}

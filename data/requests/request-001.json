@@ -1,0 +1,45 @@
+{
+  "submission_date": "2024-07-01",
+  "requester": {
+    "name": "Jordan Rivera",
+    "organization": "The Public Record Tribune",
+    "email": "jrivera@publicrecordtribune.com",
+    "phone": "202-555-0147",
+    "address": "1401 K Street NW, Washington, DC 20005",
+    "category": "media"
+  },
+  "description_of_records": "All emails, internal memoranda, meeting notes, briefing materials, and correspondence (including attachments) related to proposed revisions to federal water quality standards for lead and copper in public water systems. This includes communications between the Office of Water and any other EPA offices, with the Office of Management and Budget (OMB), with external stakeholders, contractors, or regulated entities. Date range: January 1, 2024 through June 30, 2024.",
+  "record_types_sought": [
+    "emails",
+    "internal memoranda",
+    "meeting notes",
+    "briefing materials",
+    "correspondence",
+    "attachments"
+  ],
+  "offices_implicated": [
+    "Office of Water",
+    "Office of Ground Water and Drinking Water",
+    "Office of Management and Budget",
+    "Office of the Administrator"
+  ],
+  "date_range": {
+    "start": "2024-01-01",
+    "end": "2024-06-30"
+  },
+  "topics": [
+    "water quality standards",
+    "lead and copper rule",
+    "drinking water",
+    "public health"
+  ],
+  "fee_waiver": {
+    "requested": true,
+    "basis": "The requested records concern the operations and activities of the government regarding public health and safety. The Public Record Tribune is a nonprofit news organization that will disseminate the information to the general public at no charge. Disclosure is in the public interest as the information is likely to contribute significantly to public understanding of government operations or activities."
+  },
+  "expedited_processing": {
+    "requested": false
+  },
+  "format_preference": "electronic",
+  "notes": "We are willing to limit the request to final or near-final documents if that would reduce processing time."
+}

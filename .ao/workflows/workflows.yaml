@@ -1,0 +1,58 @@
+default_workflow_ref: process-foia
+
+workflows:
+  - id: process-foia
+    name: "Full FOIA Processing Pipeline"
+    description: "End-to-end FOIA request processing: document indexing, intake, search, redaction, legal review, counsel approval, and release package compilation"
+    phases:
+      - index-documents
+      - intake-request
+      - search-records
+      - redact-documents
+      - legal-review:
+          on_verdict:
+            rework:
+              target: redact-documents
+          max_rework_attempts: 3
+      - counsel-approval:
+          on_verdict:
+            rework:
+              target: redact-documents
+            deny:
+              target: compile-release
+          max_rework_attempts: 2
+      - compile-release
+    post_success:
+      merge:
+        strategy: squash
+        target_branch: main
+        create_pr: true
+        auto_merge: true
+        cleanup_worktree: true
+
+  - id: expedited-foia
+    name: "Expedited FOIA Processing"
+    description: "Fast-track FOIA pipeline for expedited requests — skips document indexing (assumes index is current), uses same review and approval gates"
+    phases:
+      - intake-request
+      - search-records
+      - redact-documents
+      - legal-review:
+          on_verdict:
+            rework:
+              target: redact-documents
+          max_rework_attempts: 2
+      - counsel-approval:
+          on_verdict:
+            rework:
+              target: redact-documents
+            deny:
+              target: compile-release
+          max_rework_attempts: 1
+      - compile-release
+
+  - id: deadline-monitor
+    name: "FOIA Deadline Monitor"
+    description: "Scheduled scan of all open FOIA requests to check statutory deadline compliance and generate escalation alerts"
+    phases:
+      - check-deadlines

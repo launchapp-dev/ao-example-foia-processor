@@ -1,0 +1,313 @@
+phases:
+  index-documents:
+    mode: command
+    command:
+      program: bash
+      args: ["-c", "bash scripts/index-documents.sh"]
+      cwd_mode: project_root
+      timeout_secs: 60
+    capabilities:
+      mutates_state: false
+      writes_files: true
+
+  intake-request:
+    mode: agent
+    agent: intake-clerk
+    directive: |
+      Process the incoming FOIA request. Read all files in data/requests/ to find any unprocessed
+      requests (those without a corresponding output/ directory).
+
+      For the request you find, complete the following and write to output/<tracking_id>/intake.json:
+      {
+        "tracking_id": "FOIA-YYYY-NNN",
+        "receipt_date": "ISO date",
+        "requester": {
+          "name": "...",
+          "organization": "...",
+          "email": "...",
+          "category": "media|nonprofit|educational|commercial|individual"
+        },
+        "records_sought": {
+          "description": "full description",
+          "record_types": ["email", "memo", "contract", ...],
+          "date_range": { "start": "...", "end": "..." },
+          "topics": ["..."],
+          "offices_implicated": ["..."]
+        },
+        "processing_track": "simple|complex|expedited",
+        "expedited_processing": {
+          "requested": true|false,
+          "basis": "...",
+          "determination": "granted|denied|not_requested"
+        },
+        "fee_waiver": {
+          "requested": true|false,
+          "basis": "...",
+          "determination": "granted|denied|not_requested"
+        },
+        "statutory_deadline": "ISO date",
+        "business_days_allowed": 20,
+        "status": "intake_complete"
+      }
+
+      Create the output/<tracking_id>/ directory structure as defined in the README.
+    capabilities:
+      mutates_state: true
+      writes_files: true
+      requires_commit: false
+    output_contract:
+      required_fields: [tracking_id, receipt_date, requester, records_sought, processing_track, statutory_deadline]
+
+  search-records:
+    mode: agent
+    agent: document-searcher
+    directive: |
+      Search the document corpus for records responsive to the FOIA request.
+
+      1. Read output/*/intake.json to find the most recent intake record
+      2. Read data/document-index.json (created by the index-documents phase) for the document corpus
+      3. Search data/document-corpus/ for all documents matching the request scope
+      4. For each document in the corpus, determine responsiveness and document your reasoning
+
+      Write output/<tracking_id>/search-results.json:
+      {
+        "tracking_id": "...",
+        "search_date": "ISO timestamp",
+        "search_methodology": "detailed narrative of search approach, terms used, locations searched",
+        "responsive_documents": [
+          {
+            "document_id": "...",
+            "file_path": "data/document-corpus/...",
+            "title": "...",
+            "date": "...",
+            "author": "...",
+            "responsiveness": "clearly_responsive|potentially_responsive",
+            "responsive_topics": ["..."],
+            "notes": "..."
+          }
+        ],
+        "non_responsive_reviewed": [
+          {
+            "document_id": "...",
+            "file_path": "...",
+            "reason_not_responsive": "..."
+          }
+        ],
+        "search_gaps": ["any gaps in the search noted"],
+        "total_responsive": 0,
+        "status": "search_complete"
+      }
+    capabilities:
+      mutates_state: true
+      writes_files: true
+    output_contract:
+      required_fields: [tracking_id, search_methodology, responsive_documents, total_responsive]
+
+  redact-documents:
+    mode: agent
+    agent: redaction-specialist
+    directive: |
+      Review each responsive document from search-results.json and apply appropriate redactions.
+
+      1. Read output/*/search-results.json to get the list of responsive documents
+      2. For each responsive document, read the full content from data/document-corpus/
+      3. Analyze for all applicable FOIA exemptions (b)(1) through (b)(9)
+      4. Create redacted copies in output/<tracking_id>/redacted/<document_id>.md
+         - Mark redacted portions with: [REDACTED - Exemption (b)(X): brief justification]
+         - Preserve all non-exempt content exactly
+         - If entire document is withheld, create a placeholder file noting withholding
+      5. Write output/<tracking_id>/redaction-log.json:
+      {
+        "tracking_id": "...",
+        "redaction_date": "ISO timestamp",
+        "documents_reviewed": 0,
+        "documents_released_full": 0,
+        "documents_partial_release": 0,
+        "documents_withheld_full": 0,
+        "redactions": [
+          {
+            "document_id": "...",
+            "disposition": "full_release|partial_release|full_withhold",
+            "exemptions_applied": [
+              {
+                "exemption": "(b)(6)",
+                "description": "Personal phone number of employee",
+                "count": 1
+              }
+            ],
+            "segregability_analysis": "explanation of why non-exempt portions were released"
+          }
+        ]
+      }
+    capabilities:
+      mutates_state: true
+      writes_files: true
+    output_contract:
+      required_fields: [tracking_id, documents_reviewed, redactions]
+    retry_policy:
+      max_attempts: 2
+      retry_on: [tool_error]
+
+  legal-review:
+    mode: agent
+    agent: legal-reviewer
+    directive: |
+      Conduct senior legal review of all redaction determinations before release.
+
+      1. Read output/*/redaction-log.json and output/*/search-results.json
+      2. Read each redacted document in output/*/redacted/ alongside the original in data/document-corpus/
+      3. For each redaction, evaluate legal sufficiency using current FOIA case law
+      4. Check for over-redaction — flag any redaction that cannot be defended in litigation
+      5. Verify segregability: are all non-exempt portions being released?
+
+      Write output/<tracking_id>/legal-review.json:
+      {
+        "tracking_id": "...",
+        "review_date": "ISO timestamp",
+        "reviewer": "Senior FOIA Attorney",
+        "document_reviews": [
+          {
+            "document_id": "...",
+            "exemptions_upheld": ["(b)(6)", ...],
+            "exemptions_overturned": [
+              {
+                "exemption": "(b)(5)",
+                "reason": "Document is post-decisional, not pre-decisional. Release required."
+              }
+            ],
+            "litigation_risk": "low|medium|high",
+            "notes": "..."
+          }
+        ],
+        "overall_assessment": "...",
+        "issues_requiring_rework": ["specific issues if verdict is rework"],
+        "verdict": "release|partial-release|withhold|rework",
+        "reasoning": "detailed legal reasoning for the overall verdict"
+      }
+
+      VERDICT GUIDANCE:
+      - Use "rework" only if specific redactions are legally indefensible and need correction
+      - Use "release" if all exemption claims fail — full release required
+      - Use "partial-release" if some exemptions are valid — most common outcome
+      - Use "withhold" only if the entire document set is properly exempt
+    capabilities:
+      mutates_state: true
+      writes_files: true
+    decision_contract:
+      required_fields: [verdict, reasoning]
+      valid_verdicts: [release, partial-release, withhold, rework]
+
+  counsel-approval:
+    mode: manual
+    directive: |
+      Legal counsel sign-off required before FOIA release.
+
+      Review the following files:
+      - output/<tracking_id>/legal-review.json — senior attorney's analysis
+      - output/<tracking_id>/redaction-log.json — all redactions applied
+      - output/<tracking_id>/redacted/ — the redacted documents
+
+      Render your verdict:
+      - approve: Approve the release package as reviewed by senior attorney
+      - deny: Override and deny the entire release (unusual — document your reasons)
+      - rework: Send back for additional redaction or exemption review with specific instructions
+    decision_contract:
+      required_fields: [verdict, reasoning]
+      valid_verdicts: [approve, deny, rework]
+
+  compile-release:
+    mode: agent
+    agent: release-coordinator
+    directive: |
+      Assemble the final FOIA release package ready for delivery to the requester.
+
+      1. Read output/*/intake.json for requester information, fee waiver status, tracking ID
+      2. Read output/*/legal-review.json for the exemption determinations
+      3. Read output/*/counsel-decision.json (or check the manual gate outcome) for final verdict
+      4. Read output/*/redaction-log.json for document disposition details
+
+      Based on counsel's verdict (approve/deny), create the appropriate package in
+      output/<tracking_id>/release-package/:
+
+      Files to create:
+      - cover-letter.md: Professional cover letter to requester (use templates/cover-letter-release.md
+        or templates/cover-letter-denial.md as appropriate)
+      - vaughn-index.json: Itemized list of all withheld/redacted documents with exemption justifications
+      - fee-calculation.json: Itemized fee calculation with waiver applied if granted
+      - documents/: Copy all releasable (full or partially redacted) documents here
+
+      The vaughn-index.json format:
+      {
+        "tracking_id": "...",
+        "total_documents": 0,
+        "withheld_documents": [
+          {
+            "document_id": "...",
+            "description": "Two-page internal memorandum dated...",
+            "date": "...",
+            "author": "...",
+            "recipient": "...",
+            "exemptions": ["(b)(5)"],
+            "justification": "Document is a pre-decisional draft memorandum containing deliberative staff analysis..."
+          }
+        ]
+      }
+    capabilities:
+      mutates_state: true
+      writes_files: true
+      requires_commit: false
+    output_contract:
+      required_fields: [cover_letter_created, vaughn_index_created, package_complete]
+
+  check-deadlines:
+    mode: agent
+    agent: deadline-tracker
+    directive: |
+      Scan all open FOIA requests and check deadline compliance.
+
+      1. List all directories in output/ that match the pattern FOIA-YYYY-NNN
+      2. For each directory found, read intake.json to get receipt date, deadline, and tracking info
+      3. Read the latest output files to determine current processing phase:
+         - Only intake.json present: in intake phase
+         - search-results.json present: in search phase
+         - redaction-log.json present: in redaction phase
+         - legal-review.json present: awaiting legal/counsel
+         - release-package/ present: complete (skip)
+      4. Calculate business days remaining for all non-complete requests
+      5. Generate escalation notices for any at-risk or overdue requests
+
+      Write output/deadline-report.json:
+      {
+        "report_date": "ISO timestamp",
+        "summary": {
+          "total_open": 0,
+          "on_track": 0,
+          "warning": 0,
+          "urgent": 0,
+          "overdue": 0
+        },
+        "requests": [
+          {
+            "tracking_id": "...",
+            "requester_name": "...",
+            "receipt_date": "...",
+            "deadline": "...",
+            "business_days_remaining": 0,
+            "current_phase": "...",
+            "status": "on_track|warning|urgent|overdue",
+            "action_required": "..."
+          }
+        ],
+        "escalation_notices": [
+          {
+            "tracking_id": "...",
+            "urgency": "warning|urgent|overdue",
+            "message": "..."
+          }
+        ]
+      }
+    capabilities:
+      mutates_state: true
+      writes_files: true
+    output_contract:
+      required_fields: [report_date, summary, requests]

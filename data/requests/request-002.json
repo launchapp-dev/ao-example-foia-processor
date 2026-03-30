@@ -1,0 +1,47 @@
+{
+  "submission_date": "2024-07-03",
+  "requester": {
+    "name": "Marcus Chen",
+    "organization": "Clean Water Advocacy Coalition",
+    "email": "mchen@cleanwatercoalition.org",
+    "phone": "415-555-0233",
+    "address": "888 Mission Street, Suite 400, San Francisco, CA 94103",
+    "category": "nonprofit"
+  },
+  "description_of_records": "All contracts, task orders, modifications, statements of work, invoices, deliverables, and performance evaluations related to any contracts or agreements with AcmeTech Solutions (or any related entities, subsidiaries, or DBAs) for the provision of environmental monitoring software, data management systems, or consulting services. Date range: January 1, 2023 through present.",
+  "record_types_sought": [
+    "contracts",
+    "task orders",
+    "contract modifications",
+    "statements of work",
+    "invoices",
+    "deliverables",
+    "performance evaluations",
+    "correspondence with vendor"
+  ],
+  "offices_implicated": [
+    "Office of Acquisition Management",
+    "Office of Water",
+    "Office of Environmental Information"
+  ],
+  "date_range": {
+    "start": "2023-01-01",
+    "end": "2024-07-03"
+  },
+  "topics": [
+    "government contracts",
+    "environmental monitoring software",
+    "AcmeTech Solutions",
+    "vendor performance"
+  ],
+  "fee_waiver": {
+    "requested": true,
+    "basis": "The Clean Water Advocacy Coalition is a 501(c)(3) nonprofit environmental organization. Disclosure of these records is in the public interest as our organization will analyze and publish findings on government contracting practices for environmental software, contributing to public oversight of government expenditures. We do not have a commercial interest in the records."
+  },
+  "expedited_processing": {
+    "requested": true,
+    "basis": "There is an urgent need to inform the public about government activity — specifically, AcmeTech Solutions is under investigation by the Senate Environment Committee for alleged data manipulation in EPA-contracted environmental monitoring systems, and public disclosure of the contract terms and deliverables is needed to inform ongoing congressional and public oversight activities."
+  },
+  "format_preference": "electronic",
+  "notes": "We are particularly interested in any contract provisions related to data accuracy, audit rights, and ownership of monitoring data."
+}

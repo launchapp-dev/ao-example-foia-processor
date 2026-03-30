@@ -1,0 +1,6 @@
+schedules:
+  - id: deadline-monitor-schedule
+    cron: "0 */8 * * *"
+    workflow_ref: deadline-monitor
+    enabled: true
+    description: "Check FOIA request deadlines every 8 hours — 3x daily coverage to catch approaching statutory deadlines"
